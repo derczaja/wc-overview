@@ -22,40 +22,50 @@ export default function MatchCard({
 
   // Grid compact variant (4 columns on 1920x1080)
   if (compact) {
+      // Format date as "3 July"
+      const matchDate = match.startTime
+          ? new Date(match.startTime).toLocaleDateString('en-US', {day: 'numeric', month: 'long'})
+          : '—'
+
     return (
-      <div className={`p-4 rounded-lg ${bgClass} shadow-md border ${borderClass} ${opacityClass} transition-opacity flex flex-col items-center justify-center gap-3`}>
-        {/* Home Team */}
-        <div className="flex flex-col items-center gap-2">
-          <TeamBadge team={match.home} size="md" />
-          <div className="text-xs text-gray-600 text-center truncate w-full max-w-[120px]">{match.home?.name}</div>
+        <div
+            className={`p-2 md:p-3 rounded-lg ${bgClass} shadow-md border ${borderClass} ${opacityClass} transition-opacity flex flex-col gap-1.5`}>
+            {/* Match info horizontal */}
+            <div className="flex items-center justify-between gap-1.5">
+                {/* Home Team */}
+                <div className="flex items-center gap-1 flex-1 min-w-0">
+                    <TeamBadge team={match.home} size="sm" showName={true}/>
+                </div>
+
+                {/* Scores */}
+                <div className="flex items-center gap-0.5 whitespace-nowrap">
+                    <div className={`text-xs md:text-sm font-bold ${isFinished ? 'text-blue-700' : ''}`}>
+                        {match.homeScore ?? '-'}
+                    </div>
+                    <div className="text-gray-400 text-xs">:</div>
+                    <div className={`text-xs md:text-sm font-bold ${isFinished ? 'text-blue-700' : ''}`}>
+                        {match.awayScore ?? '-'}
+                    </div>
+                </div>
+
+                {/* Away Team */}
+                <div className="flex items-center gap-1 flex-1 min-w-0 justify-end">
+                    <TeamBadge team={match.away} size="sm" showName={true}/>
+                </div>
         </div>
 
-        {/* Score */}
-        <div className="flex items-center gap-3 my-2">
-          <div className={`text-2xl font-extrabold ${isFinished ? 'text-blue-700' : ''}`}>
-            {match.homeScore ?? '-'}
-          </div>
-          <div className="text-gray-400">:</div>
-          <div className={`text-2xl font-extrabold ${isFinished ? 'text-blue-700' : ''}`}>
-            {match.awayScore ?? '-'}
-          </div>
-        </div>
-
-        {/* Away Team */}
-        <div className="flex flex-col items-center gap-2">
-          <TeamBadge team={match.away} size="md" />
-          <div className="text-xs text-gray-600 text-center truncate w-full max-w-[120px]">{match.away?.name}</div>
-        </div>
-
-        {/* Status/Time */}
-        <div className="text-xs text-gray-500 mt-2">
+            {/* Status/Time/Date below */}
+            <div className="flex items-center justify-between gap-1.5 text-xs text-gray-600 border-t pt-1">
+                <span className="truncate text-xs">Group: {match.group ?? '—'}</span>
+                <span className="whitespace-nowrap text-xs font-medium">{matchDate}</span>
           {isLive ? (
-            <div className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-              <span>LIVE</span>
+              <div className="flex items-center gap-0.5 whitespace-nowrap text-red-600 font-semibold">
+                  <div className="w-1 h-1 bg-red-600 rounded-full animate-pulse"></div>
+                  <span className="text-xs">LIVE {match.time}′</span>
             </div>
           ) : (
-            <span>{match.time ?? match.startTime ?? '—'}</span>
+              <span
+                  className="whitespace-nowrap text-xs">{match.time ?? match.startTime?.substring(11, 16) ?? '—'}</span>
           )}
         </div>
       </div>
