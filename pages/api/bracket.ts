@@ -1,0 +1,28 @@
+import type { NextApiRequest, NextApiResponse } from 'next'
+
+const BASE = process.env.WORLD_CUP_API_BASE || 'https://worldcup26.ir'
+
+async function fetchWithFallback(path: string) {
+  try {
+    const res = await fetch(`${BASE}${path}`)
+    if (!res.ok) throw new Error('upstream fetch failed')
+    return await res.json()
+  } catch (e) {
+    return null
+  }
+}
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const upstreamPaths = ['/bracket', '/api/bracket']
+  let data = null
+  for (const p of upstreamPaths) {
+    data = await fetchWithFallback(p)
+    if (data) break
+  }
+  if (!data) {
+    data = { lastUpdated: new Date().toISOString(), rounds: [] }
+  }
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=60')
+  res.status(200).json(data)
+}
+
