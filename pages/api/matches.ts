@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { getFlagUrl } from '../../utils/flags'
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const BASE = process.env.WORLD_CUP_API_BASE || 'https://worldcup26.ir'
+  const BASE = String(process.env.WORLD_CUP_API_BASE || 'https://worldcup26.ir')
   
   try {
     const response = await fetch(`${BASE}/get/games`)

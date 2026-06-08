@@ -1,10 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-const BASE = process.env.WORLD_CUP_API_BASE || 'https://worldcup26.ir'
-
-async function fetchWithFallback(path: string) {
+async function fetchWithFallback(path: string, base: string) {
   try {
-    const res = await fetch(`${BASE}${path}`)
+    const res = await fetch(`${base}${path}`)
     if (!res.ok) throw new Error('upstream fetch failed')
     return await res.json()
   } catch (e) {
@@ -13,10 +11,11 @@ async function fetchWithFallback(path: string) {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  const BASE = (process.env.WORLD_CUP_API_BASE as string) || 'https://worldcup26.ir'
   const upstreamPaths = ['/bracket', '/api/bracket']
   let data = null
   for (const p of upstreamPaths) {
-    data = await fetchWithFallback(p)
+    data = await fetchWithFallback(p, BASE)
     if (data) break
   }
   if (!data) {
