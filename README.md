@@ -1,6 +1,12 @@
 WC Overview — BrightSign Dashboard
 
-This is a minimal Next.js scaffold for a World Cup overview dashboard optimized for a BrightSign monitor (1080p). It includes API proxy routes and a `/games` landing page with 60s polling.
+This is a minimal Next.js scaffold for a World Cup overview dashboard optimized for a BrightSign monitor (1080p). It includes API proxy routes and responsive pages with live polling.
+
+**Pages:**
+- `/games` (landing) — chronological match list with status-based styling
+- `/groups` — group standings & tables
+- `/stats` — tournament statistics
+- `/knockout` — knockout/bracket view
 
 Quick start (macOS):
 
@@ -24,11 +30,13 @@ Environment variables
 
 Notes
 - The API proxy endpoints will attempt to fetch common paths from the upstream. If the upstream isn't available, mock responses are returned so the UI can be developed locally.
-- Pages: `/games` (landing), `/matches`, `/groups`, `/stats`, `/knockout`.
+- Pages use SWR for polling: `/games` every 60s, others every 2–5 min.
 - Navigation is URL-only (no visible nav bar) as requested.
+- Light theme, 1080p-optimized, English UI.
 
 Next steps
-- Wire the proxy endpoints to the precise API paths from https://worldcup26.ir/api-docs/ (I left general paths so we can adapt once we confirm exact endpoints)
-- Implement flags mapping and improve UI components progressively
-- Deploy to Vercel (just connect the repo and set `WORLD_CUP_API_BASE` env var if needed)
+- Wire proxy endpoints to exact API paths from https://worldcup26.ir/api-docs/
+- Complete team→ISO flag mapping
+- Implement filters/grouping on `/games` if needed
+- Deploy to Vercel
 
