@@ -1,0 +1,11 @@
+{
+  "env": {
+    "WORLD_CUP_API_BASE": {
+      "description": "Base URL for World Cup API",
+      "default": "https://worldcup26.ir"
+    }
+  },
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next"
+}
+

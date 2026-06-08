@@ -8,35 +8,55 @@ This is a minimal Next.js scaffold for a World Cup overview dashboard optimized 
 - `/stats` — tournament statistics
 - `/knockout` — knockout/bracket view
 
-Quick start (macOS):
-
-1. Install dependencies
+## Quick Start (Local)
 
 ```bash
 cd /Users/derczaja/IdeaProjects/Projekte/wc-overview
 npm install
-```
-
-2. Run dev server
-
-```bash
 npm run dev
 ```
 
-3. Open http://localhost:3000 — it redirects to `/games`.
+Open http://localhost:3000 → redirects to `/games`.
 
-Environment variables
-- `WORLD_CUP_API_BASE` - base URL for the public API (defaults to `https://worldcup26.ir`)
+## Environment Variables
 
-Notes
-- The API proxy endpoints will attempt to fetch common paths from the upstream. If the upstream isn't available, mock responses are returned so the UI can be developed locally.
-- Pages use SWR for polling: `/games` every 60s, others every 2–5 min.
-- Navigation is URL-only (no visible nav bar) as requested.
-- Light theme, 1080p-optimized, English UI.
+- `WORLD_CUP_API_BASE` - base URL for the World Cup API (defaults to `https://worldcup26.ir`)
 
-Next steps
-- Wire proxy endpoints to exact API paths from https://worldcup26.ir/api-docs/
-- Complete team→ISO flag mapping
-- Implement filters/grouping on `/games` if needed
-- Deploy to Vercel
+Copy `.env.example` to `.env.local` to customize.
+
+## Deploy to Vercel
+
+1. **Push to GitHub:**
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/wc-overview.git
+git branch -M main
+git push -u origin main
+```
+
+2. **Connect to Vercel:**
+   - Go to https://vercel.com/new
+   - Import your GitHub repo
+   - Vercel auto-detects Next.js settings
+   - Add env var: `WORLD_CUP_API_BASE=https://worldcup26.ir` (optional, has default)
+   - Click "Deploy"
+
+3. **Configure BrightSign:**
+   - Point BrightSign browser to your Vercel URL (e.g., `https://wc-overview-prod.vercel.app/games`)
+   - Set to fullscreen mode
+   - Content refreshes every 60s automatically
+
+## Architecture
+
+- **Frontend:** Next.js 13 + TypeScript + Tailwind CSS
+- **Data Fetching:** API proxy routes + SWR (60s polling)
+- **Teams:** Complete WM26 teams database with ISO2 flags
+- **Styling:** Light theme, 1080p-optimized, minimal animations
+- **Navigation:** URL-only (no visible nav bar)
+
+## Notes
+
+- Mock data is included; real API integration via proxy routes
+- All flag images via flagcdn.com (regional flags via Wikimedia)
+- Components: MatchCard, TeamBadge, LiveBadge, GroupTable
+- Error handling with graceful fallbacks
 
