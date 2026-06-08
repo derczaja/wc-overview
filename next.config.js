@@ -2,7 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    domains: ["flagcdn.com", "upload.wikimedia.org", "countryflagsapi.com", "cdn.soccerwiki.org"]
+      // Only allow local images, no external domains
+      unoptimized: false,
+      remotePatterns: []
   }
 };
 module.exports = nextConfig;

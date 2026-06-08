@@ -1,5 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { getFlagUrl } from '../../utils/flags'
+import {teamsByName} from '../../utils/teams'
+
+function normalizeTeamName(name: string | undefined) {
+    if (!name) return name
+    return teamsByName[name.trim().toLowerCase()]?.name ?? name
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const BASE = (process.env.WORLD_CUP_API_BASE as string) || 'https://worldcup26.ir'
@@ -18,8 +24,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const matches = sorted.map((m: any) => ({
       id: m.id || m._id,
-      home: { name: m.home_team_name_en, iso2: null, flagUrl: null as any },
-      away: { name: m.away_team_name_en, iso2: null, flagUrl: null as any },
+        home: {name: normalizeTeamName(m.home_team_name_en), iso2: null, flagUrl: null as any},
+        away: {name: normalizeTeamName(m.away_team_name_en), iso2: null, flagUrl: null as any},
       homeScore: parseInt(m.home_score) || null,
       awayScore: parseInt(m.away_score) || null,
       status: m.finished === 'TRUE' ? 'finished' : (m.time_elapsed !== 'notstarted' ? 'live' : 'scheduled'),
