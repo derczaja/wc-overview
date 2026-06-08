@@ -68,10 +68,13 @@ export default function GamesPage() {
   return (
       <div className="min-h-screen p-4 md:p-6 bg-white flex flex-col">
           <header className="flex items-center justify-between mb-4 md:mb-6">
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900">World Cup 2026 - Games</h1>
-              <div className="text-xs md:text-sm text-gray-600">Last
-                    updated: {data?.lastUpdated ? formatTimeInBerlin(data.lastUpdated) : '—'}</div>
-      </header>
+              <div className="flex-1"></div>
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 flex-1 text-center">FIFA World Cup 2026</h1>
+              <div className="flex-1 flex justify-end">
+                  <div className="text-xs md:text-sm text-gray-600">Last
+                      updated: {data?.lastUpdated ? formatTimeInBerlin(data.lastUpdated) : '—'}</div>
+              </div>
+          </header>
 
           <main className="flex-1">
               {dateGroups.length > 0 ? (
