@@ -20,7 +20,7 @@ export default function GroupsPage(){
                       updated: {data?.lastUpdated ? formatTimeInBerlin(data.lastUpdated) : '—'}</div>
               </div>
       </header>
-          <main className="flex-1">
+          <main className="flex-1 flex flex-col justify-center">
               {groups.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                       {groups.map((g: any, i: number) => (
