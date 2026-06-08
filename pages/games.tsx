@@ -93,10 +93,16 @@ export default function GamesPage() {
             No matches available
           </div>
         )}
-      </main>
 
-      {error && <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">Failed to load data</div>}
-    </div>
+          </main>
+
+          {error && <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">Failed to load
+              data</div>}
+
+          <footer className="mt-8 text-center text-sm text-gray-600">
+              <p>© Philip Czaja - 2026</p>
+          </footer>
+      </div>
   )
 }
 
