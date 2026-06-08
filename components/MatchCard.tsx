@@ -1,6 +1,7 @@
 import React from 'react'
 import TeamBadge from './TeamBadge'
 import LiveBadge from './LiveBadge'
+import { formatDateInBerlin, formatTimeInBerlin } from '../utils/time'
 
 export default function MatchCard({ 
   match, 
@@ -22,10 +23,8 @@ export default function MatchCard({
 
   // Grid compact variant (4 columns on 1920x1080)
   if (compact) {
-      // Format date as "3 July"
-      const matchDate = match.startTime
-          ? new Date(match.startTime).toLocaleDateString('en-US', {day: 'numeric', month: 'long'})
-          : '—'
+      // Format date in Europe/Berlin (CEST/CET) regardless of client TZ
+      const matchDate = match.startTime ? formatDateInBerlin(match.startTime) : '—'
 
     return (
         <div
@@ -64,8 +63,7 @@ export default function MatchCard({
                   <span className="text-xs">LIVE {match.time}′</span>
             </div>
           ) : (
-              <span
-                  className="whitespace-nowrap text-xs">{match.time ?? match.startTime?.substring(11, 16) ?? '—'}</span>
+              <span className="whitespace-nowrap text-xs">{match.time ?? formatTimeInBerlin(match.startTime) ?? '—'}</span>
           )}
         </div>
       </div>
@@ -81,8 +79,8 @@ export default function MatchCard({
             {match.homeScore ?? '-'}<span className="mx-4">:</span>{match.awayScore ?? '-'}
           </div>
           <TeamBadge team={match.away} />
-          <div className="text-right">
-            {isLive ? <LiveBadge /> : <div className="text-sm text-gray-500">{match.time ?? match.startTime ?? ''}</div>}
+            <div className="text-right">
+            {isLive ? <LiveBadge /> : <div className="text-sm text-gray-500">{match.time ?? formatTimeInBerlin(match.startTime) ?? ''}</div>}
           </div>
         </div>
       </div>
@@ -111,7 +109,7 @@ export default function MatchCard({
 
         <div className="flex items-center gap-3 whitespace-nowrap">
           {isLive && <LiveBadge />}
-          <div className="text-sm text-gray-500">{match.time ?? match.startTime ?? ''}</div>
+          <div className="text-sm text-gray-500">{match.time ?? formatTimeInBerlin(match.startTime) ?? ''}</div>
         </div>
       </div>
     </div>

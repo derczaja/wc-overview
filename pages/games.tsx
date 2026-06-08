@@ -1,6 +1,7 @@
 import React from 'react'
 import useSWR from 'swr'
 import MatchCard from '../components/MatchCard'
+import { formatDateInBerlin, formatTimeInBerlin } from '../utils/time'
 
 const fetcher = (url: string) => fetch(url).then(res => res.json())
 
@@ -34,13 +35,7 @@ export default function GamesPage() {
         const groups: Record<string, any[]> = {}
 
         sortedMatches.forEach((match: any) => {
-            const dateKey = match.startTime
-                ? new Date(match.startTime).toLocaleDateString('en-US', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric'
-                })
-                : 'Unknown Date'
+            const dateKey = match.startTime ? formatDateInBerlin(match.startTime) : 'Unknown Date'
 
             if (!groups[dateKey]) {
                 groups[dateKey] = []
@@ -58,7 +53,7 @@ export default function GamesPage() {
           <header className="flex items-center justify-between mb-4 md:mb-6">
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900">World Cup 2026 - Games</h1>
               <div className="text-xs md:text-sm text-gray-600">Last
-                  updated: {data?.lastUpdated ? new Date(data.lastUpdated).toLocaleTimeString() : '—'}</div>
+                    updated: {data?.lastUpdated ? formatTimeInBerlin(data.lastUpdated) : '—'}</div>
       </header>
 
           <main className="flex-1">
