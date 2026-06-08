@@ -42,21 +42,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       matches
     })
   } catch (e) {
-    // Fallback to mock
+      console.error('Error fetching matches:', e)
+      // Return empty list instead of mock - only show real API data
     res.status(200).json({
       lastUpdated: new Date().toISOString(),
-      matches: [
-        {
-          id: 'm1',
-          home: { name: 'Germany', flagUrl: getFlagUrl({ name: 'Germany', iso2: 'de' }) },
-          away: { name: 'France', flagUrl: getFlagUrl({ name: 'France', iso2: 'fr' }) },
-          homeScore: 1,
-          awayScore: 0,
-          status: 'live',
-          time: '57',
-          startTime: new Date().toISOString()
-        }
-      ]
+        matches: []
     })
   }
 }
