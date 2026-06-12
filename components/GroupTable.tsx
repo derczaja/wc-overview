@@ -8,14 +8,14 @@ export default function GroupTable({ group }: { group: any }){
         <thead>
         <tr className="text-xs md:text-sm text-gray-500">
             <th className="pb-2">Team</th>
-            <th className="pb-2 text-center">P</th>
+            <th className="pb-2 text-center">MP</th>
             <th className="pb-2 text-center">W</th>
             <th className="pb-2 text-center">D</th>
             <th className="pb-2 text-center">L</th>
             <th className="pb-2 text-center">GF</th>
             <th className="pb-2 text-center">GA</th>
             <th className="pb-2 text-center">GD</th>
-            <th className="pb-2 text-center font-bold">Pts</th>
+            <th className="pb-2 text-center font-bold">PTS</th>
           </tr>
         </thead>
         <tbody>

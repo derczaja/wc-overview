@@ -38,6 +38,16 @@ export default function GroupsPage(){
               standings</div>}
 
           <footer className="mt-8 text-center text-sm text-gray-600">
+              <div className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
+                  <span><b>MP</b> = Matches Played</span>
+                  <span><b>W</b> = Wins</span>
+                  <span><b>D</b> = Draws</span>
+                  <span><b>L</b> = Losses</span>
+                  <span><b>GF</b> = Goals For</span>
+                  <span><b>GA</b> = Goals Against</span>
+                  <span><b>GD</b> = Goal Difference</span>
+                  <span><b>PTS</b> = Points</span>
+              </div>
               <p>© Philip Czaja - 2026</p>
           </footer>
       </div>
