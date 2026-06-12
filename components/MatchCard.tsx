@@ -60,7 +60,7 @@ export default function MatchCard({
           {isLive ? (
               <div className="flex items-center gap-0.5 whitespace-nowrap text-red-600 font-semibold">
                   <div className="w-1 h-1 bg-red-600 rounded-full animate-pulse"></div>
-                  <span className="text-xs">LIVE {match.time}′</span>
+                  <span className="text-xs">LIVE{match.time ? ` ${match.time}′` : ''}</span>
             </div>
           ) : (
               <span className="whitespace-nowrap text-xs">{match.time ?? formatTimeInBerlin(match.startTime) ?? '—'}</span>
@@ -109,7 +109,8 @@ export default function MatchCard({
 
         <div className="flex items-center gap-3 whitespace-nowrap">
           {isLive && <LiveBadge />}
-          <div className="text-sm text-gray-500">{match.time ?? formatTimeInBerlin(match.startTime) ?? ''}</div>
+            <div
+                className="text-sm text-gray-500">{isLive ? (match.time ? `${match.time}′` : '') : (match.time ?? formatTimeInBerlin(match.startTime) ?? '')}</div>
         </div>
       </div>
     </div>

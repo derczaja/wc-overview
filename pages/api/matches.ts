@@ -100,7 +100,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         homeScore: parseInt(m.home_score) || null,
         awayScore: parseInt(m.away_score) || null,
         status: m.finished === 'TRUE' ? 'finished' : (m.time_elapsed !== 'notstarted' ? 'live' : 'scheduled'),
-        time: m.time_elapsed === 'notstarted' ? null : m.time_elapsed,
+          time: (m.time_elapsed && m.time_elapsed !== 'notstarted' && m.time_elapsed !== 'live' && m.time_elapsed !== 'finished') ? m.time_elapsed : null,
         startTime: startTimeIso,
         group: m.group,
         matchday: m.matchday,
