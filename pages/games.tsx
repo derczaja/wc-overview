@@ -11,38 +11,67 @@ export default function GamesPage() {
   // New data shape: { matches: [], lastUpdated }
   const allMatches = data?.matches ?? []
 
-    const sortedMatches = React.useMemo(() => allMatches.slice(0, 40), [allMatches])
+    // Build display: up to 7 rows of recent past days, today's days, remaining rows for future days.
+    // Rows are counted per day-group (a day with 3 games still occupies 1 row in a 4-col grid).
+    const sortedMatches = React.useMemo(() => {
+        const berlinDateFmt = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Berlin',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+        })
+        const getBerlinDate = (d: string | Date) => berlinDateFmt.format(new Date(d as string))
+        const berlinToday = getBerlinDate(new Date())
 
-    // Group matches by date and limit total to 10 rows (each day takes ceil(matches/4) rows)
+        // Group all matches by YYYY-MM-DD Berlin date (allMatches already sorted chronologically)
+        const byDate = new Map<string, any[]>()
+        for (const m of allMatches) {
+            if (!m.startTime) continue
+            const d = getBerlinDate(m.startTime)
+            if (!byDate.has(d)) byDate.set(d, [])
+            byDate.get(d)!.push(m)
+        }
+
+        const todayGames = byDate.get(berlinToday) ?? []
+        const todayRows = Math.ceil(todayGames.length / 4) || 0
+
+        // Past: newest-first, up to min(7, 10-todayRows) rows
+        const pastDates = [...byDate.keys()].filter(d => d < berlinToday).sort()
+        let pastBudget = Math.min(7, 10 - todayRows)
+        const pastGames: any[] = []
+        for (let i = pastDates.length - 1; i >= 0 && pastBudget > 0; i--) {
+            const games = byDate.get(pastDates[i])!
+            const rows = Math.ceil(games.length / 4)
+            if (rows <= pastBudget) {
+                pastGames.unshift(...games)
+                pastBudget -= rows
+            }
+        }
+        const pastRowsUsed = Math.min(7, 10 - todayRows) - pastBudget
+
+        // Future: oldest-first, fill remaining rows
+        const futureDates = [...byDate.keys()].filter(d => d > berlinToday).sort()
+        let futureBudget = 10 - todayRows - pastRowsUsed
+        const futureGames: any[] = []
+        for (const d of futureDates) {
+            if (futureBudget <= 0) break
+            const games = byDate.get(d)!
+            const rows = Math.ceil(games.length / 4)
+            if (rows <= futureBudget) {
+                futureGames.push(...games)
+                futureBudget -= rows
+            }
+        }
+
+        return [...pastGames, ...todayGames, ...futureGames]
+    }, [allMatches])
+
+    // Group matches by display date label (sortedMatches already respects the 10-row limit)
     const matchesByDate = React.useMemo(() => {
         const groups: Record<string, any[]> = {}
-        let totalRows = 0
-        const maxRows = 10
-
-        sortedMatches.forEach((match: any) => {
+        for (const match of sortedMatches) {
             const dateKey = match.startTime ? formatDateInBerlin(match.startTime) : 'Unknown Date'
-
-            if (!groups[dateKey]) {
-                groups[dateKey] = []
-            }
-
-            // Add match to its date group
+            if (!groups[dateKey]) groups[dateKey] = []
             groups[dateKey].push(match)
-
-            // Recalculate total rows
-            totalRows = Object.values(groups).reduce((sum, matches) => {
-                return sum + Math.ceil(matches.length / 4)
-            }, 0)
-
-            // If we've exceeded max rows, remove this match and this date group if it was just added
-            if (totalRows > maxRows) {
-                groups[dateKey].pop()
-                if (groups[dateKey].length === 0) {
-                    delete groups[dateKey]
-                }
-            }
-        })
-
+        }
         return groups
     }, [sortedMatches])
 
