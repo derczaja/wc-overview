@@ -11,24 +11,7 @@ export default function GamesPage() {
   // New data shape: { matches: [], lastUpdated }
   const allMatches = data?.matches ?? []
 
-    // Sort & limit: Live first, then finished, then upcoming
-    // Limit to max 10 rows total (each day can span multiple rows if >4 games)
-    const sortedMatches = React.useMemo(() => {
-        const live = allMatches.filter((m: any) => m.status === 'live')
-        const finished = allMatches.filter((m: any) => m.status === 'finished')
-        const upcoming = allMatches.filter((m: any) => m.status === 'scheduled')
-
-        // Prioritize: live, finished, upcoming
-        let result = [...live, ...finished]
-
-        // Only add upcoming if space available
-        const remainingSlots = 40 - result.length
-        if (remainingSlots > 0) {
-            result.push(...upcoming.slice(0, remainingSlots))
-        }
-
-        return result.slice(0, 40)
-    }, [allMatches])
+    const sortedMatches = React.useMemo(() => allMatches.slice(0, 40), [allMatches])
 
     // Group matches by date and limit total to 10 rows (each day takes ceil(matches/4) rows)
     const matchesByDate = React.useMemo(() => {
