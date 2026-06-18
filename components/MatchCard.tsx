@@ -15,10 +15,14 @@ export default function MatchCard({
   const isLive = match?.status === 'live' || match?.status === 'in_progress'
   const isFinished = match?.status === 'final' || match?.status === 'finished' || match?.status === 'ft'
   const isUpcoming = !isLive && !isFinished
+    const isGermanyMatch = match?.home?.name === 'Germany' || match?.away?.name === 'Germany'
 
   // Dynamic styling based on status
   const bgClass = isFinished ? 'bg-blue-50' : 'bg-white'
-  const borderClass = isLive ? 'ring-2 ring-red-400' : isFinished ? 'border-l-4 border-l-blue-600' : ''
+    const borderClass = [
+        isLive ? 'ring-2 ring-red-400' : isFinished ? 'border-l-4 border-l-blue-600' : '',
+        isGermanyMatch ? 'border-2 border-black' : '',
+    ].filter(Boolean).join(' ')
   const opacityClass = isUpcoming ? 'opacity-60' : ''
 
   // Grid compact variant (4 columns on 1920x1080)
