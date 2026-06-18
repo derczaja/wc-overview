@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import {WC26_TEAMS, teamsByName} from '../../utils/teams'
+import {teamsByName} from '../../utils/teams'
 
 function normalizeTeamName(name: string | undefined): string {
     if (!name) return ''
@@ -12,13 +12,12 @@ function computeH2H(teamNames: string[], games: any[]) {
     for (const n of teamNames) stats[n] = {pts: 0, gd: 0, gf: 0}
 
     for (const m of games) {
-        if (m.finished !== 'TRUE') continue
-        const home = normalizeTeamName(m.home_team_name_en)
-        const away = normalizeTeamName(m.away_team_name_en)
+        const home = m.home
+        const away = m.away
         if (!nameSet.has(home) || !nameSet.has(away)) continue
 
-        const hg = parseInt(m.home_score) || 0
-        const ag = parseInt(m.away_score) || 0
+        const hg = m.homeScore ?? 0
+        const ag = m.awayScore ?? 0
         stats[home].gf += hg
         stats[home].gd += hg - ag
         stats[away].gf += ag
@@ -26,7 +25,7 @@ function computeH2H(teamNames: string[], games: any[]) {
         if (hg > ag) {
             stats[home].pts += 3
         } else if (hg === ag) {
-            stats[home].pts += 1;
+            stats[home].pts += 1
             stats[away].pts += 1
         } else {
             stats[away].pts += 3
@@ -77,81 +76,57 @@ function sortGroup(teams: any[], groupGames: any[]): any[] {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const BASE = (process.env.WORLD_CUP_API_BASE as string) || 'https://worldcup26.ir'
-
   try {
-      const [groupsResponse, teamsResponse, gamesResponse] = await Promise.all([
-          fetch(`${BASE}/get/groups`),
-          fetch(`${BASE}/get/teams`),
-          fetch(`${BASE}/get/games`),
+      const [groupsResponse, matchesResponse] = await Promise.all([
+          fetch('https://api.openligadb.de/getgrouptable/wm26/2026'),
+          fetch('https://api.openligadb.de/getmatchdata/wm26/2026'),
       ])
 
-      if (!groupsResponse.ok || !teamsResponse.ok) {
-          throw new Error(`API error: groups ${groupsResponse.status}, teams ${teamsResponse.status}`)
-      }
+      if (!groupsResponse.ok) throw new Error(`API error: ${groupsResponse.status}`)
 
-      const groupsData = await groupsResponse.json()
-      const teamsData = await teamsResponse.json()
-      const gamesData = gamesResponse.ok ? await gamesResponse.json() : {games: []}
-      const allGames: any[] = gamesData.games || []
+      const groupsData: any[] = await groupsResponse.json()
+      const allMatches: any[] = matchesResponse.ok ? await matchesResponse.json() : []
 
-      // Build team ID → team object map
-    const teamMap: Record<string, any> = {}
-      if (Array.isArray(teamsData.teams)) {
-          for (const apiTeam of teamsData.teams) {
-              const teamId = apiTeam.id || apiTeam.team_id
-              const teamName = apiTeam.name_en || apiTeam.name || apiTeam.team_name || ''
-              if (!teamName || !teamId) continue
-              const teamObj =
-                  teamsByName[teamName.toLowerCase()] ||
-                  WC26_TEAMS.find((tm: any) => tm.name.toLowerCase() === teamName.toLowerCase())
-              teamMap[teamId] = teamObj || {name: teamName, iso2: apiTeam.iso2 || apiTeam.country_code}
-          }
-    }
+      // Pre-compute finished games in normalized format for H2H
+      const finishedGames = allMatches
+          .filter((m: any) => m.matchIsFinished)
+          .map((m: any) => {
+              const finalResult = (m.matchResults ?? []).find((r: any) => r.resultTypeID === 2)
+              return {
+                  home: normalizeTeamName(m.team1?.teamName),
+                  away: normalizeTeamName(m.team2?.teamName),
+                  homeScore: finalResult?.pointsTeam1 ?? 0,
+                  awayScore: finalResult?.pointsTeam2 ?? 0,
+              }
+          })
 
-      const groups = (groupsData.groups || [])
-          .map((g: any) => {
-              let groupName = g.name || g.group_name || ''
-              if (groupName && !groupName.includes('Group')) groupName = `Group ${groupName}`
+      const groups = groupsData.map((g: any) => {
+          const groupName = (g.teamGroupName ?? '').replace('Gruppe', 'Group')
 
-              const table = (g.teams || []).map((t: any) => {
-                  const teamId = t.team_id || t.id
-                  let teamObj = teamId ? teamMap[teamId] : null
-                  if (!teamObj) {
-                      const teamName = t.team || t.team_name || t.name_en || ''
-                      teamObj =
-                          teamsByName[teamName.toLowerCase()] ||
-                          WC26_TEAMS.find((tm: any) => tm.name.toLowerCase() === teamName.toLowerCase())
-                  }
+          const table = (g.teams ?? []).map((t: any) => {
+              const teamName = normalizeTeamName(t.teamName)
+              const teamObj = teamsByName[teamName.toLowerCase()]
+              return {
+                  team: teamName,
+                  iso2: teamObj?.iso2 ?? null,
+                  played: t.matches ?? 0,
+                  wins: t.won ?? 0,
+                  draws: t.draw ?? 0,
+                  losses: t.lost ?? 0,
+                  gf: t.goals ?? 0,
+                  ga: t.opponentGoals ?? 0,
+                  gd: t.goalDiff ?? 0,
+                  points: t.points ?? 0,
+              }
+          })
 
-                  const gf = parseInt(t.gf) || parseInt(t.goals_for) || 0
-                  const ga = parseInt(t.ga) || parseInt(t.goals_against) || 0
+          const groupTeamNames = new Set(table.map((t: any) => t.team))
+          const groupGames = finishedGames.filter(
+              (m) => groupTeamNames.has(m.home) && groupTeamNames.has(m.away)
+          )
 
-                  return {
-                      team: teamObj?.name || t.team || t.team_name || t.name_en || `Team ${t.team_id}`,
-                      iso2: teamObj?.iso2,
-                      played: parseInt(t.mp) || parseInt(t.played) || 0,
-                      wins: parseInt(t.w) || parseInt(t.wins) || 0,
-                      draws: parseInt(t.d) || parseInt(t.draws) || 0,
-                      losses: parseInt(t.l) || parseInt(t.losses) || 0,
-                      gf,
-                      ga,
-                      gd: parseInt(t.gd) || gf - ga,
-                      points: parseInt(t.pts) || parseInt(t.points) || 0,
-                  }
-              })
-
-              // Filter games to those between teams in this group
-              const groupTeamNames = new Set(table.map((t: any) => t.team))
-              const groupGames = allGames.filter((m: any) => {
-                  const home = normalizeTeamName(m.home_team_name_en)
-                  const away = normalizeTeamName(m.away_team_name_en)
-                  return groupTeamNames.has(home) && groupTeamNames.has(away)
-              })
-
-              return {name: groupName, table: sortGroup(table, groupGames)}
-      })
-          .sort((a: any, b: any) => a.name.localeCompare(b.name))
+          return {name: groupName, table: sortGroup(table, groupGames)}
+      }).sort((a: any, b: any) => a.name.localeCompare(b.name))
 
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30')
       res.status(200).json({lastUpdated: new Date().toISOString(), groups})

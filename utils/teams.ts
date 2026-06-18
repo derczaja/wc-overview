@@ -82,8 +82,8 @@ export const teamsByName: Record<string, typeof WC26_TEAMS[0]> = {}
 for (const team of WC26_TEAMS) {
   teamsByName[team.name.toLowerCase()] = team
   // Also add common alternate names
-  if (team.name === 'USA') {
-    teamsByName['united states'] = team
+    if (team.name === 'United States') {
+        teamsByName['usa'] = team
   }
   if (team.name === 'South Korea') {
     teamsByName['korea'] = team
@@ -91,5 +91,48 @@ for (const team of WC26_TEAMS) {
     if (team.iso2 === 'cd') {
         teamsByName['democratic republic of the congo'] = team
     }
+}
+
+// German name aliases for OpenLigaDB
+const germanAliases: Record<string, string> = {
+    'mexiko': 'mexico',
+    'südkorea': 'south korea',
+    'tschechien': 'czech republic',
+    'südafrika': 'south africa',
+    'schweiz': 'switzerland',
+    'kanada': 'canada',
+    'katar': 'qatar',
+    'bosnien und herzegowina': 'bosnia and herzegovina',
+    'schottland': 'scotland',
+    'brasilien': 'brazil',
+    'marokko': 'morocco',
+    'türkei': 'turkey',
+    'australien': 'australia',
+    'deutschland': 'germany',
+    'elfenbeinküste': 'ivory coast',
+    'niederlande': 'netherlands',
+    'tunesien': 'tunisia',
+    'schweden': 'sweden',
+    'belgien': 'belgium',
+    'ägypten': 'egypt',
+    'neuseeland': 'new zealand',
+    'spanien': 'spain',
+    'saudi arabien': 'saudi arabia',
+    'kap verde': 'cape verde',
+    'frankreich': 'france',
+    'irak': 'iraq',
+    'norwegen': 'norway',
+    'argentinien': 'argentina',
+    'österreich': 'austria',
+    'polen': 'poland',
+    'algerien': 'algeria',
+    'jordanien': 'jordan',
+    'usbekistan': 'uzbekistan',
+    'kolumbien': 'colombia',
+    'dr kongo': 'dr congo',
+    'kroatien': 'croatia',
+}
+for (const [german, english] of Object.entries(germanAliases)) {
+    if (teamsByName[english]) teamsByName[german] = teamsByName[english]
 }
 
