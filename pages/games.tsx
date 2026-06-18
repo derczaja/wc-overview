@@ -90,7 +90,7 @@ export default function GamesPage() {
           </div>
         ) : (
           <div className="p-8 bg-gray-50 rounded-lg text-center text-gray-600">
-            No matches available
+              Match data is loading ...
           </div>
         )}
 

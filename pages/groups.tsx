@@ -29,7 +29,7 @@ export default function GroupsPage(){
                   </div>
               ) : (
                   <div className="p-8 bg-gray-50 rounded-lg text-center text-gray-600">
-                      No group data available
+                      Group data is loading...
                   </div>
               )}
 
