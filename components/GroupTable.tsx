@@ -1,6 +1,6 @@
 import {getFlagUrl} from '../utils/flags'
 
-export default function GroupTable({ group }: { group: any }){
+export default function GroupTable({group, liveTeams}: { group: any; liveTeams?: Set<string> }) {
   return (
       <div className="p-3 md:p-4 bg-white rounded-lg shadow-md border">
           <h3 className="text-lg md:text-xl font-semibold mb-3">{group.name}</h3>
@@ -32,6 +32,12 @@ export default function GroupTable({ group }: { group: any }){
                             <div className="w-5 h-3.5 bg-gray-200 rounded-sm flex-shrink-0"/>
                         )}
                         <span>{t.team}</span>
+                        {liveTeams?.has(t.team) && (
+                            <div className="flex items-center gap-0.5 text-red-600 font-semibold flex-shrink-0">
+                                <div className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"/>
+                                <span className="text-xs">LIVE</span>
+                            </div>
+                        )}
                     </td>
                     <td className="py-1.5 md:py-2 text-center">{t.played}</td>
                     <td className="py-1.5 md:py-2 text-center">{t.wins ?? t.w}</td>

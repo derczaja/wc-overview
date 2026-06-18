@@ -7,7 +7,19 @@ const fetcher = (url: string) => fetch(url).then(r => r.json())
 
 export default function GroupsPage(){
   const { data, error } = useSWR('/api/standings', fetcher, { refreshInterval: 120000 })
+    const {data: matchData} = useSWR('/api/matches', fetcher, {refreshInterval: 60000})
   const groups = data?.groups ?? []
+
+    const liveTeams = React.useMemo(() => {
+        const names = new Set<string>()
+        for (const m of matchData?.matches ?? []) {
+            if (m.status === 'live') {
+                if (m.home?.name) names.add(m.home.name)
+                if (m.away?.name) names.add(m.away.name)
+            }
+        }
+        return names
+    }, [matchData])
 
   return (
       <div className="min-h-screen p-4 md:p-6 bg-white flex flex-col">
@@ -24,7 +36,7 @@ export default function GroupsPage(){
               {groups.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                       {groups.map((g: any, i: number) => (
-                          <GroupTable key={i} group={g}/>
+                          <GroupTable key={i} group={g} liveTeams={liveTeams}/>
                       ))}
                   </div>
               ) : (
