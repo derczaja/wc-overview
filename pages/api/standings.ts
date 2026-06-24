@@ -100,6 +100,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               }
           })
 
+      const validGroupNames = new Set(['A','B','C','D','E','F','G','H','I','J','K','L'])
+
       const groups = groupsData.map((g: any) => {
           const groupName = (g.teamGroupName ?? '').replace('Gruppe', 'Group')
 
@@ -126,6 +128,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           )
 
           return {name: groupName, table: sortGroup(table, groupGames)}
+      }).filter((g: any) => {
+          const letter = g.name.replace('Group ', '').trim()
+          return validGroupNames.has(letter)
       }).sort((a: any, b: any) => a.name.localeCompare(b.name))
 
       res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=30')
