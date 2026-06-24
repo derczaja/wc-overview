@@ -90,10 +90,10 @@ export default function GamesPage() {
 
           <main>
               {dateGroups.length > 0 ? (
-                  <div className="space-y-4 md:space-y-6">
+                  <div className="space-y-3 md:space-y-5">
                       {dateGroups.map(([dateKey, matches]) => (
                           <div key={dateKey}
-                               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-3 auto-rows-max">
+                               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 gap-2.5 auto-rows-max">
                               {matches.map((m: any) => (
                                   <MatchCard key={m.id} match={m} compact={true}/>
                               ))}
