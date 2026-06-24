@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
 import TeamBadge from '../components/TeamBadge'
 import { formatDateInBerlin, formatTimeInBerlin } from '../utils/time'
@@ -9,6 +9,8 @@ const TOTAL_H = 864   // height of each bracket half (8 slots × 108px, ~40px ga
 const CONN_W = 24
 const CARD_W = 184
 const LINE = '#e5e7eb'
+// 4 left rounds + final + 4 right rounds, each column CARD_W wide with CONN_W connectors
+const BRACKET_WIDTH = 4 * (CARD_W + CONN_W) + CARD_W + 4 * (CONN_W + CARD_W)
 
 // Pre-final rounds ordered outside → center; halfSize = matches per bracket half
 const BRACKET_ROUNDS = [
@@ -203,6 +205,18 @@ export default function KoPage() {
 
   const rightRounds = [...BRACKET_ROUNDS].reverse()
 
+  const mainRef = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  useEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    const update = () => setScale(Math.min(1, el.clientWidth / BRACKET_WIDTH))
+    const obs = new ResizeObserver(update)
+    obs.observe(el)
+    update()
+    return () => obs.disconnect()
+  }, [])
+
   return (
     <div className="min-h-screen p-4 md:p-6 bg-white flex flex-col">
       <header className="flex items-center justify-between mb-4 md:mb-6">
@@ -217,25 +231,25 @@ export default function KoPage() {
         </div>
       </header>
 
-      <main className="flex-1">
-        <div className="overflow-x-auto pb-6">
+      <main className="flex-1" ref={mainRef}>
+        <div style={{ zoom: scale, width: BRACKET_WIDTH, paddingBottom: 24 }}>
           {/* Round labels */}
           <div className="flex mb-3">
             {BRACKET_ROUNDS.map((r, i) => (
               <React.Fragment key={`lh-${i}`}>
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center" style={{ width: CARD_W }}>
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center" style={{ width: CARD_W, flexShrink: 0 }}>
                   {r.name}
                 </div>
-                <div style={{ width: CONN_W }} />
+                <div style={{ width: CONN_W, flexShrink: 0 }} />
               </React.Fragment>
             ))}
-            <div className="text-xs font-semibold text-gray-900 uppercase tracking-wider text-center" style={{ width: CARD_W }}>
+            <div className="text-xs font-semibold text-gray-900 uppercase tracking-wider text-center" style={{ width: CARD_W, flexShrink: 0 }}>
               Final
             </div>
             {rightRounds.map((r, i) => (
               <React.Fragment key={`rh-${i}`}>
-                <div style={{ width: CONN_W }} />
-                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center" style={{ width: CARD_W }}>
+                <div style={{ width: CONN_W, flexShrink: 0 }} />
+                <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center" style={{ width: CARD_W, flexShrink: 0 }}>
                   {r.name}
                 </div>
               </React.Fragment>
