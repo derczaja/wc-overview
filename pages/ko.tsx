@@ -31,7 +31,7 @@ function formatSlot(name: string | undefined): string {
 
 function isPlaceholder(name: string | undefined): boolean {
   if (!name) return true
-  return /^[123][A-L]$/.test(name) || /^3\s+[A-L\/]+$/.test(name)
+  return /^[123][A-L]$/.test(name) || /^3\s+[A-L\/]+$/.test(name) || name.includes('/')
 }
 
 function BracketMatchCell({ match }: { match: any }) {
