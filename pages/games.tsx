@@ -20,40 +20,62 @@ export default function GamesPage() {
         })
         const getBerlinDate = (d: string | Date) => berlinDateFmt.format(new Date(d as string))
         const berlinToday = getBerlinDate(new Date())
+        const getDisplayKey = (m: any) => m.round ?? (m.startTime ? getBerlinDate(m.startTime) : 'Unknown')
 
-        // Group all matches by YYYY-MM-DD Berlin date (allMatches already sorted chronologically)
-        const byDate = new Map<string, any[]>()
+        // Build complete display groups (KO rounds span multiple dates → one group)
+        const allGroups = new Map<string, { games: any[], minDate: string }>()
         for (const m of allMatches) {
             if (!m.startTime) continue
-            const d = getBerlinDate(m.startTime)
-            if (!byDate.has(d)) byDate.set(d, [])
-            byDate.get(d)!.push(m)
+            const key = getDisplayKey(m)
+            const date = getBerlinDate(m.startTime)
+            if (!allGroups.has(key)) allGroups.set(key, { games: [], minDate: date })
+            const g = allGroups.get(key)!
+            g.games.push(m)
+            if (date < g.minDate) g.minDate = date
         }
 
-        const todayGames = byDate.get(berlinToday) ?? []
-        const todayRows = Math.ceil(todayGames.length / 4) || 0
+        // A group is "today" if it has any game on today's date
+        const todayDisplayKeys = new Set(
+            allMatches.filter(m => m.startTime && getBerlinDate(m.startTime) === berlinToday).map(getDisplayKey)
+        )
 
-        // Past: newest-first, up to min(7, 10-todayRows) rows
-        const pastDates = [...byDate.keys()].filter(d => d < berlinToday).sort()
-        let pastBudget = Math.min(7, 10 - todayRows)
+        const pastGroups: [string, any[]][] = []
+        const todayGroups: [string, any[]][] = []
+        const futureGroups: [string, any[]][] = []
+        for (const [key, { games, minDate }] of allGroups) {
+            if (todayDisplayKeys.has(key)) todayGroups.push([key, games])
+            else if (minDate < berlinToday) pastGroups.push([key, games])
+            else futureGroups.push([key, games])
+        }
+        pastGroups.sort((a, b) => allGroups.get(a[0])!.minDate.localeCompare(allGroups.get(b[0])!.minDate))
+        futureGroups.sort((a, b) => allGroups.get(a[0])!.minDate.localeCompare(allGroups.get(b[0])!.minDate))
+
+        const todayGames = todayGroups.flatMap(([, g]) => g)
+
+        // Past: newest-first, always up to 7 rows so today lands on row 8
+        let pastBudget = 7
         const pastGames: any[] = []
-        for (let i = pastDates.length - 1; i >= 0 && pastBudget > 0; i--) {
-            const games = byDate.get(pastDates[i])!
+        for (let i = pastGroups.length - 1; i >= 0 && pastBudget > 0; i--) {
+            const games = pastGroups[i][1]
             const rows = Math.ceil(games.length / 4)
             if (rows <= pastBudget) {
                 pastGames.unshift(...games)
                 pastBudget -= rows
             }
         }
-        const pastRowsUsed = Math.min(7, 10 - todayRows) - pastBudget
+        const pastRowsUsed = 7 - pastBudget
 
-        // Future: oldest-first, fill remaining rows
-        const futureDates = [...byDate.keys()].filter(d => d > berlinToday).sort()
-        let futureBudget = 10 - todayRows - pastRowsUsed
+        // Today's block fills rows 8+, truncated to fit within 10 total rows
+        const todayFutureBudget = 10 - pastRowsUsed
+        const todayRowsToShow = Math.min(Math.ceil(todayGames.length / 4), todayFutureBudget)
+        const todayGamesToShow = todayGames.slice(0, todayRowsToShow * 4)
+        const todayRowsUsed = Math.ceil(todayGamesToShow.length / 4) || 0
+
+        // Future: oldest-first, fill remaining rows to always reach 10 total
+        let futureBudget = todayFutureBudget - todayRowsUsed
         const futureGames: any[] = []
-        for (const d of futureDates) {
+        for (const [, games] of futureGroups) {
             if (futureBudget <= 0) break
-            const games = byDate.get(d)!
             const rows = Math.ceil(games.length / 4)
             if (rows <= futureBudget) {
                 futureGames.push(...games)
@@ -61,16 +83,18 @@ export default function GamesPage() {
             }
         }
 
-        return [...pastGames, ...todayGames, ...futureGames]
+        return [...pastGames, ...todayGamesToShow, ...futureGames]
     }, [allMatches])
 
-    // Group matches by display date label (sortedMatches already respects the 10-row limit)
+    // Group matches by display label: knockout rounds group by round name, group phase by date
     const matchesByDate = React.useMemo(() => {
         const groups: Record<string, any[]> = {}
         for (const match of sortedMatches) {
-            const dateKey = match.startTime ? formatDateInBerlin(match.startTime) : 'Unknown Date'
-            if (!groups[dateKey]) groups[dateKey] = []
-            groups[dateKey].push(match)
+            const key = match.round
+                ? match.round
+                : (match.startTime ? formatDateInBerlin(match.startTime) : 'Unknown Date')
+            if (!groups[key]) groups[key] = []
+            groups[key].push(match)
         }
         return groups
     }, [sortedMatches])
