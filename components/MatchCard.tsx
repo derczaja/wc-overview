@@ -59,7 +59,7 @@ export default function MatchCard({
 
             {/* Status/Time/Date below */}
             <div className="flex items-center justify-between gap-1.5 text-xs text-gray-600 border-t pt-1">
-                <span className="truncate text-xs">Group: {match.group ?? '—'}</span>
+                <span className="truncate text-xs">{match.group ? `Group: ${match.group}` : (match.round ?? '—')}</span>
                 <span className="whitespace-nowrap text-xs font-medium">{matchDate}</span>
           {isLive ? (
               <div className="flex items-center gap-0.5 whitespace-nowrap text-red-600 font-semibold">

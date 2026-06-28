@@ -13,6 +13,18 @@ function getGroupForTeam(teamName: string | undefined): string | null {
     return team?.group ?? null
 }
 
+function getRoundLabel(groupName: string | undefined): string | null {
+    if (!groupName) return null
+    const g = groupName.toLowerCase()
+    if (g.startsWith('gruppenphase')) return null
+    if (g.includes('sechzehntelfinale')) return 'Round of 32'
+    if (g.includes('achtelfinale')) return 'Round of 16'
+    if (g.includes('viertelfinale')) return 'Quarter-Final'
+    if (g.includes('halbfinale')) return 'Semi-Final'
+    if (g.includes('finale')) return 'Final'
+    return groupName
+}
+
 function getScore(m: any, isScheduled: boolean): { home: number | null; away: number | null } {
     if (isScheduled) return {home: null, away: null}
 
@@ -51,7 +63,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           }
 
           const score = getScore(m, status === 'scheduled')
-          const group = getGroupForTeam(homeName)
+          const round = getRoundLabel(m.group?.groupName)
+          const group = round === null ? getGroupForTeam(homeName) : null
 
       return {
           id: m.matchID,
@@ -63,6 +76,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           time: null,
           startTime: m.matchDateTimeUTC,
           group: group ?? null,
+          round: round ?? null,
           matchday: m.group?.groupOrderID ?? null,
       }
       }).sort((a: any, b: any) => {
