@@ -38,6 +38,61 @@ function buildTeam(name: string | undefined) {
   }
 }
 
+// FIFA 3-letter trigrams used by openligadb for unplayed KO round placeholders
+const TRIGRAM_MAP: Record<string, string> = {
+  RSA: 'South Africa', CAN: 'Canada', BRA: 'Brazil', JPN: 'Japan',
+  DEU: 'Germany', PAR: 'Paraguay', NED: 'Netherlands', MAR: 'Morocco',
+  CIV: 'Ivory Coast', NOR: 'Norway', FRA: 'France', SWE: 'Sweden',
+  MEX: 'Mexico', ECU: 'Ecuador', ENG: 'England', COD: 'DR Congo',
+  BEL: 'Belgium', SEN: 'Senegal', USA: 'United States', BIH: 'Bosnia and Herzegovina',
+  ESP: 'Spain', AUT: 'Austria', POR: 'Portugal', CRO: 'Croatia',
+  SUI: 'Switzerland', ALG: 'Algeria', AUS: 'Australia', EGY: 'Egypt',
+  ARG: 'Argentina', CPV: 'Cape Verde', COL: 'Colombia', GHA: 'Ghana',
+}
+
+function findMatchForCode(code: string, matches: any[], used: Set<any>): any | undefined {
+  const normalized = code.trim().toLowerCase()
+  const fullName = (TRIGRAM_MAP[code.trim().toUpperCase()] ?? '').toLowerCase()
+  for (const m of matches) {
+    if (used.has(m)) continue
+    const home = (normalizeTeamName(m.team1?.teamName) ?? '').toLowerCase()
+    const away = (normalizeTeamName(m.team2?.teamName) ?? '').toLowerCase()
+    if (home === normalized || away === normalized || home === fullName || away === fullName) return m
+  }
+  return undefined
+}
+
+// Reorder outerRound matches so each pair aligns with its innerRound match.
+// innerRound team names may be trigram composites like "RSA/CAN" or actual team names.
+function reorderByNextRound(outerMatches: any[], innerMatches: any[]): any[] {
+  const ordered: any[] = []
+  const used = new Set<any>()
+
+  for (const inner of innerMatches) {
+    const homeCodes = (inner.team1?.teamName ?? '').split('/')
+    const awayCodes = (inner.team2?.teamName ?? '').split('/')
+
+    let homeMatch: any
+    for (const code of homeCodes) {
+      homeMatch = findMatchForCode(code, outerMatches, used)
+      if (homeMatch) break
+    }
+    if (homeMatch) { ordered.push(homeMatch); used.add(homeMatch) }
+
+    let awayMatch: any
+    for (const code of awayCodes) {
+      awayMatch = findMatchForCode(code, outerMatches, used)
+      if (awayMatch) break
+    }
+    if (awayMatch) { ordered.push(awayMatch); used.add(awayMatch) }
+  }
+
+  for (const m of outerMatches) {
+    if (!used.has(m)) ordered.push(m)
+  }
+  return ordered
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
     const response = await fetch('https://api.openligadb.de/getmatchdata/wm26/2026')
@@ -54,12 +109,25 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       byRound.get(ord)!.push(m)
     }
 
-    const rounds = [...byRound.entries()]
+    // Sort each round by datetime, then reorder outer rounds to align with bracket path
+    const sortedRounds = new Map<number, any[]>()
+    for (const [ord, matches] of byRound.entries()) {
+      sortedRounds.set(ord, [...matches].sort(
+        (a, b) => new Date(a.matchDateTimeUTC).getTime() - new Date(b.matchDateTimeUTC).getTime()
+      ))
+    }
+    // Reorder each round so pairs feed correctly into the next round
+    // Round IDs: 4=R32, 5=R16, 6=QF, 7=SF
+    const outerToInner: [number, number][] = [[4, 5], [5, 6], [6, 7]]
+    for (const [outer, inner] of outerToInner) {
+      if (sortedRounds.has(outer) && sortedRounds.has(inner)) {
+        sortedRounds.set(outer, reorderByNextRound(sortedRounds.get(outer)!, sortedRounds.get(inner)!))
+      }
+    }
+
+    const rounds = [...sortedRounds.entries()]
       .sort((a, b) => a[0] - b[0])
-      .map(([ord, matches]) => {
-        const sorted = [...matches].sort(
-          (a, b) => new Date(a.matchDateTimeUTC).getTime() - new Date(b.matchDateTimeUTC).getTime()
-        )
+      .map(([ord, sorted]) => {
         return {
           name: ROUND_NAMES[ord] ?? `Round ${ord - 3}`,
           matches: sorted.map((m: any) => {
