@@ -53,11 +53,15 @@ const TRIGRAM_MAP: Record<string, string> = {
 function findMatchForCode(code: string, matches: any[], used: Set<any>): any | undefined {
   const normalized = code.trim().toLowerCase()
   const fullName = (TRIGRAM_MAP[code.trim().toUpperCase()] ?? '').toLowerCase()
+  // Also normalize the code itself (e.g. German "Kanada" → "Canada") to match normalized match team names
+  const normalizedCode = (normalizeTeamName(code.trim()) ?? '').toLowerCase()
   for (const m of matches) {
     if (used.has(m)) continue
     const home = (normalizeTeamName(m.team1?.teamName) ?? '').toLowerCase()
     const away = (normalizeTeamName(m.team2?.teamName) ?? '').toLowerCase()
-    if (home === normalized || away === normalized || home === fullName || away === fullName) return m
+    if (home === normalized || away === normalized ||
+        (fullName && (home === fullName || away === fullName)) ||
+        (normalizedCode && (home === normalizedCode || away === normalizedCode))) return m
   }
   return undefined
 }
