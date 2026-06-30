@@ -11,12 +11,20 @@ function getScore(m: any, isScheduled: boolean): { home: number | null; away: nu
   if (isScheduled) return { home: null, away: null }
   const finalResult = (m.matchResults ?? []).find((r: any) => r.resultTypeID === 2)
   if (finalResult) return { home: finalResult.pointsTeam1, away: finalResult.pointsTeam2 }
-  const goals: any[] = m.goals ?? []
-  if (goals.length > 0) {
-    const last = goals[goals.length - 1]
+  const regularGoals = (m.goals ?? []).filter((g: any) => !(g.isPenalty && g.matchMinute == null))
+  if (regularGoals.length > 0) {
+    const last = regularGoals[regularGoals.length - 1]
     return { home: last.scoreTeam1, away: last.scoreTeam2 }
   }
   return { home: 0, away: 0 }
+}
+
+function getPenaltyScore(m: any): { home: number | null; away: number | null } {
+  const penaltyGoals = (m.goals ?? []).filter((g: any) => g.isPenalty && g.matchMinute == null)
+  if (penaltyGoals.length === 0) return { home: null, away: null }
+  const sorted = [...penaltyGoals].sort((a: any, b: any) => a.goalID - b.goalID)
+  const last = sorted[sorted.length - 1]
+  return { home: last.scoreTeam1, away: last.scoreTeam2 }
 }
 
 const ROUND_NAMES: Record<number, string> = {
@@ -138,8 +146,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             const homeName = normalizeTeamName(m.team1?.teamName)
             const awayName = normalizeTeamName(m.team2?.teamName)
             const matchTime = new Date(m.matchDateTimeUTC)
+            const hasPenaltyGoals = (m.goals ?? []).some((g: any) => g.isPenalty && g.matchMinute == null)
             let status: 'scheduled' | 'live' | 'finished'
-            if (m.matchIsFinished) {
+            if (m.matchIsFinished || hasPenaltyGoals) {
               status = 'finished'
             } else if (matchTime <= now) {
               status = 'live'
@@ -147,6 +156,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               status = 'scheduled'
             }
             const score = getScore(m, status === 'scheduled')
+            const penalty = status === 'finished' ? getPenaltyScore(m) : { home: null, away: null }
             return {
               id: m.matchID,
               home: buildTeam(homeName),
@@ -154,6 +164,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               status,
               homeScore: score.home,
               awayScore: score.away,
+              penaltyHomeScore: penalty.home,
+              penaltyAwayScore: penalty.away,
               startTime: m.matchDateTimeUTC,
             }
           }),

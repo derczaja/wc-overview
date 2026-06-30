@@ -39,8 +39,15 @@ function BracketMatchCell({ match }: { match: any }) {
   const isFinished =
     match?.status === 'finished' || match?.status === 'final' || match?.status === 'ft'
   const hasScore = match?.homeScore != null && match?.awayScore != null
-  const homeWins = isFinished && hasScore && match.homeScore > match.awayScore
-  const awayWins = isFinished && hasScore && match.awayScore > match.homeScore
+  const hasPenalty = match?.penaltyHomeScore != null && match?.penaltyAwayScore != null
+  const homeWins = isFinished && hasScore && (
+    match.homeScore > match.awayScore ||
+    (match.homeScore === match.awayScore && hasPenalty && match.penaltyHomeScore > match.penaltyAwayScore)
+  )
+  const awayWins = isFinished && hasScore && (
+    match.awayScore > match.homeScore ||
+    (match.homeScore === match.awayScore && hasPenalty && match.penaltyAwayScore > match.penaltyHomeScore)
+  )
   const isDE = match?.home?.name === 'Germany' || match?.away?.name === 'Germany'
   const homePH = isPlaceholder(match?.home?.name)
   const awayPH = isPlaceholder(match?.away?.name)
@@ -84,11 +91,16 @@ function BracketMatchCell({ match }: { match: any }) {
         <div className="flex items-center justify-between px-2 py-0.5 border-t border-gray-100 text-gray-400">
           <span>{formatDateInBerlin(match.startTime)}</span>
           {isFinished
-            ? <span className="text-blue-500 font-medium">FT</span>
+            ? <span className="text-blue-500 font-medium">{hasPenalty ? 'AET' : 'FT'}</span>
             : <span>{formatTimeInBerlin(match.startTime)}</span>
           }
         </div>
       ) : null}
+      {isFinished && hasPenalty && (
+        <div className="px-2 py-0.5 border-t border-gray-100 text-center text-gray-400 text-xs">
+          Pen. {match.penaltyHomeScore}:{match.penaltyAwayScore}
+        </div>
+      )}
     </div>
   )
 }
