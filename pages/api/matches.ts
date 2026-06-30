@@ -31,13 +31,25 @@ function getScore(m: any, isScheduled: boolean): { home: number | null; away: nu
     const finalResult = (m.matchResults ?? []).find((r: any) => r.resultTypeID === 2)
     if (finalResult) return {home: finalResult.pointsTeam1, away: finalResult.pointsTeam2}
 
-    const goals: any[] = m.goals ?? []
-    if (goals.length > 0) {
-        const last = goals[goals.length - 1]
+    const regularGoals = (m.goals ?? []).filter((g: any) => !(g.isPenalty && g.matchMinute == null))
+    if (regularGoals.length > 0) {
+        const last = regularGoals[regularGoals.length - 1]
         return {home: last.scoreTeam1, away: last.scoreTeam2}
     }
 
     return {home: 0, away: 0}
+}
+
+function getPenaltyScore(m: any): { home: number | null; away: number | null } {
+    const penaltyGoals = (m.goals ?? []).filter((g: any) => g.isPenalty && g.matchMinute == null)
+    if (penaltyGoals.length === 0) return {home: null, away: null}
+    const sorted = [...penaltyGoals].sort((a: any, b: any) => a.goalID - b.goalID)
+    const last = sorted[sorted.length - 1]
+    return {home: last.scoreTeam1, away: last.scoreTeam2}
+}
+
+function hasExtraTime(m: any): boolean {
+    return (m.goals ?? []).some((g: any) => g.matchMinute != null && g.matchMinute > 90)
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -63,6 +75,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           }
 
           const score = getScore(m, status === 'scheduled')
+          const penalty = status !== 'scheduled' ? getPenaltyScore(m) : {home: null, away: null}
+          const extraTime = status !== 'scheduled' && hasExtraTime(m)
           const round = getRoundLabel(m.group?.groupName)
           const group = round === null ? getGroupForTeam(homeName) : null
 
@@ -73,6 +87,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           status,
           homeScore: score.home,
           awayScore: score.away,
+          penaltyHomeScore: penalty.home,
+          penaltyAwayScore: penalty.away,
+          hasExtraTime: extraTime,
           time: null,
           startTime: m.matchDateTimeUTC,
           group: group ?? null,

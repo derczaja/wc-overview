@@ -41,14 +41,21 @@ export default function MatchCard({
                 </div>
 
                 {/* Scores */}
-                <div className="flex items-center gap-0.5 whitespace-nowrap">
-                    <div className={`text-xs md:text-sm font-bold ${isFinished ? 'text-blue-700' : ''}`}>
-                        {match.homeScore ?? '-'}
+                <div className="flex flex-col items-center whitespace-nowrap">
+                    <div className="flex items-center gap-0.5">
+                        <div className={`text-xs md:text-sm font-bold ${isFinished ? 'text-blue-700' : ''}`}>
+                            {match.homeScore ?? '-'}
+                        </div>
+                        <div className="text-gray-400 text-xs">:</div>
+                        <div className={`text-xs md:text-sm font-bold ${isFinished ? 'text-blue-700' : ''}`}>
+                            {match.awayScore ?? '-'}
+                        </div>
                     </div>
-                    <div className="text-gray-400 text-xs">:</div>
-                    <div className={`text-xs md:text-sm font-bold ${isFinished ? 'text-blue-700' : ''}`}>
-                        {match.awayScore ?? '-'}
-                    </div>
+                    {isFinished && match.penaltyHomeScore != null && (
+                        <div className="text-[10px] text-gray-500 leading-none">
+                            ({match.penaltyHomeScore}:{match.penaltyAwayScore} after penalties)
+                        </div>
+                    )}
                 </div>
 
                 {/* Away Team */}
