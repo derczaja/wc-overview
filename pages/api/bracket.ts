@@ -9,6 +9,8 @@ function normalizeTeamName(name: string | undefined): string | undefined {
 
 function getScore(m: any, isScheduled: boolean): { home: number | null; away: number | null } {
   if (isScheduled) return { home: null, away: null }
+  const etResult = (m.matchResults ?? []).find((r: any) => r.resultTypeID === 4)
+  if (etResult) return { home: etResult.pointsTeam1, away: etResult.pointsTeam2 }
   const finalResult = (m.matchResults ?? []).find((r: any) => r.resultTypeID === 2)
   if (finalResult) return { home: finalResult.pointsTeam1, away: finalResult.pointsTeam2 }
   const regularGoals = (m.goals ?? []).filter((g: any) => !(g.isPenalty && g.matchMinute == null))
