@@ -159,6 +159,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             }
             const score = getScore(m, status === 'scheduled')
             const penalty = status === 'finished' ? getPenaltyScore(m) : { home: null, away: null }
+            const hasExtraTime = (m.matchResults ?? []).some((r: any) => r.resultTypeID === 4)
             return {
               id: m.matchID,
               home: buildTeam(homeName),
@@ -168,6 +169,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               awayScore: score.away,
               penaltyHomeScore: penalty.home,
               penaltyAwayScore: penalty.away,
+              hasExtraTime,
               startTime: m.matchDateTimeUTC,
             }
           }),

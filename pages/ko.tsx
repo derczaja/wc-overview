@@ -91,7 +91,7 @@ function BracketMatchCell({ match }: { match: any }) {
         <div className="flex items-center justify-between px-2 py-0.5 border-t border-gray-100 text-gray-400">
           <span>{formatDateInBerlin(match.startTime)}</span>
           {isFinished
-            ? <span className="text-blue-500 font-medium">{hasPenalty ? 'AET' : 'FT'}</span>
+            ? <span className="text-blue-500 font-medium">{(hasPenalty || match?.hasExtraTime) ? 'AET' : 'FT'}</span>
             : <span>{formatTimeInBerlin(match.startTime)}</span>
           }
         </div>
