@@ -130,9 +130,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         (a, b) => new Date(a.matchDateTimeUTC).getTime() - new Date(b.matchDateTimeUTC).getTime()
       ))
     }
-    // Reorder each round so pairs feed correctly into the next round
+    // Reorder each round so pairs feed correctly into the next round.
+    // Process inside-out: align QF→SF first, then R16→QF, then R32→R16.
+    // This ensures each outer round is aligned against an already-bracket-ordered inner round.
     // Round IDs: 4=R32, 5=R16, 6=QF, 7=SF
-    const outerToInner: [number, number][] = [[4, 5], [5, 6], [6, 7]]
+    const outerToInner: [number, number][] = [[6, 7], [5, 6], [4, 5]]
     for (const [outer, inner] of outerToInner) {
       if (sortedRounds.has(outer) && sortedRounds.has(inner)) {
         sortedRounds.set(outer, reorderByNextRound(sortedRounds.get(outer)!, sortedRounds.get(inner)!))
